@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "OrdenaTusGastos",
+  "short_name": "OrdenaTusGastos",
+  "description": "Control financiero personal",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbfcfb",
+  "theme_color": "#087653",
+  "icons": [
+    {"src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}

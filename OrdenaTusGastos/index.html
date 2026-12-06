@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#087653">
+  <meta name="description" content="OrdenaTusGastos: organiza tus ingresos, gastos y cuentas desde tu celular.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="OrdenaTusGastos">
+  <title>OrdenaTusGastos</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <section id="welcome" class="welcome-screen">
+      <div class="welcome-brand">
+        <span class="brand-pill">FINANZAS PERSONALES</span>
+        <div class="wallet-orb"><span class="wallet-icon">▣</span><span class="check-dot">✓</span></div>
+        <h1>OrdenaTusGastos</h1>
+        <p class="welcome-tagline">Organiza tu dinero,<br>alcanza tus metas</p>
+        <p class="muted welcome-copy">Cada sol cuenta. Lleva tus ingresos, gastos y cuentas en un solo lugar.</p>
+        <input id="nameInput" class="name-input" type="text" maxlength="24" autocomplete="given-name" placeholder="¿Cómo te llamas?" aria-label="Tu nombre">
+      </div>
+      <div class="welcome-actions">
+        <button class="btn btn-primary btn-large" id="startBtn">Comenzar</button>
+        <small>Tu información se guarda en este dispositivo.</small>
+      </div>
+    </section>
+
+    <main id="mainApp" class="main-app hidden">
+      <header class="topbar">
+        <div class="brand-mark">▣</div>
+        <div><strong>OrdenaTusGastos</strong><small>Control financiero personal</small></div>
+        <button class="icon-button" id="settingsBtn" aria-label="Opciones">⋯</button>
+      </header>
+
+      <section id="view-home" class="view active">
+        <div class="greeting-row"><div><p class="eyebrow">TU RESUMEN FINANCIERO</p><h2 id="greeting">Hola 👋</h2></div><span class="avatar" id="avatar">•</span></div>
+        <article class="balance-card">
+          <div class="balance-top"><span>Saldo total disponible</span><span class="balance-chip">● Actualizado</span></div>
+          <div class="balance-amount" id="totalBalance">S/ 0.00</div>
+          <div class="balance-stats">
+            <div><span>↗ Ingresos del mes</span><strong id="homeIncome">S/ 0.00</strong></div>
+            <div><span>↘ Gastos del mes</span><strong id="homeExpense">S/ 0.00</strong></div>
+          </div>
+        </article>
+        <div class="quick-actions">
+          <button class="quick-action" data-action="income"><span class="quick-icon income">＋</span><small>Ingreso</small></button>
+          <button class="quick-action" data-action="expense"><span class="quick-icon expense">−</span><small>Gasto</small></button>
+          <button class="quick-action" data-action="transfer"><span class="quick-icon transfer">⇄</span><small>Transferir</small></button>
+        </div>
+        <div class="section-heading"><h3>Últimos movimientos</h3><button class="text-button" data-view="history">Ver todo</button></div>
+        <div id="recentList" class="movement-list"></div>
+        <div class="tip-card"><span>✦</span><div><strong>Pequeños hábitos, grandes resultados</strong><p>Registra tus movimientos para conocer mejor tus finanzas.</p></div></div>
+      </section>
+
+      <section id="view-history" class="view">
+        <div class="page-heading"><div><p class="eyebrow">TUS ACTIVIDADES</p><h2>Historial</h2></div></div>
+        <div class="filter-pills" id="historyFilters">
+          <button class="filter-pill selected" data-filter="all">Todos</button>
+          <button class="filter-pill" data-filter="income">Ingresos</button>
+          <button class="filter-pill" data-filter="expense">Gastos</button>
+          <button class="filter-pill" data-filter="transfer">Transferencias</button>
+        </div>
+        <div id="historyList" class="movement-list full-list"></div>
+        <div id="emptyHistory" class="empty-state hidden"><span>◷</span><strong>Aún no hay movimientos</strong><p>Cuando registres ingresos o gastos, aparecerán aquí.</p><button class="btn btn-primary" data-action="income">Registrar movimiento</button></div>
+      </section>
+
+      <section id="view-accounts" class="view">
+        <div class="page-heading"><div><p class="eyebrow">DISTRIBUCIÓN DE TU DINERO</p><h2>Mis cuentas</h2></div></div>
+        <article class="balance-card compact">
+          <span>Saldo disponible</span><div class="balance-amount" id="accountsTotal">S/ 0.00</div><small>En todas tus cuentas</small>
+        </article>
+        <div class="section-heading"><h3>Mis cuentas</h3><span class="muted small" id="accountsCount">4 cuentas</span></div>
+        <div id="accountsList" class="account-list"></div>
+        <button class="btn btn-blue btn-large full-width" data-action="transfer">⇄ &nbsp; Transferir entre cuentas</button>
+        <p class="footnote">Para empezar, registra un ingreso con la categoría «Saldo inicial» en cada cuenta. Las transferencias solo redistribuyen tu dinero; no modifican tus ingresos ni gastos.</p>
+      </section>
+
+      <section id="view-reports" class="view">
+        <div class="page-heading"><div><p class="eyebrow">ANÁLISIS FINANCIERO</p><h2>Reportes</h2></div>
+          <div class="month-nav"><button id="prevMonth" aria-label="Mes anterior">‹</button><span class="month-label" id="reportMonth"></span><button id="nextMonth" aria-label="Mes siguiente">›</button></div>
+        </div>
+        <div class="report-summary">
+          <article><span>↗ Ingresos</span><strong class="positive" id="reportIncome">S/ 0.00</strong></article>
+          <article><span>↘ Gastos</span><strong class="negative" id="reportExpense">S/ 0.00</strong></article>
+        </div>
+        <div class="net-card"><span>Balance neto del mes</span><strong id="netBalance">S/ 0.00</strong></div>
+        <article class="panel chart-panel">
+          <h3>¿En qué gastaste?</h3>
+          <div class="chart-wrap"><canvas id="expenseChart"></canvas><div class="chart-center"><strong id="chartTotal">S/ 0</strong><small>Total de gastos</small></div></div>
+          <div id="categoryLegend" class="category-legend"></div>
+        </article>
+        <article class="panel insight-panel"><span>✦</span><div><strong id="reportInsight">Tus reportes aparecerán aquí.</strong><p>Los datos se actualizan automáticamente con cada movimiento.</p></div></article>
+      </section>
+
+      <button class="fab" id="fabAdd" aria-label="Agregar gasto">＋</button>
+      <nav class="bottom-nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><small>Inicio</small></button>
+        <button class="nav-item" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><small>Historial</small></button>
+        <button class="nav-item" data-view="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg><small>Cuentas</small></button>
+        <button class="nav-item" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><small>Reportes</small></button>
+      </nav>
+    </main>
+  </div>
+
+  <dialog id="movementDialog" class="app-dialog">
+    <form id="movementForm" class="dialog-content">
+      <div class="dialog-header"><div><p class="eyebrow">NUEVO REGISTRO</p><h2 id="movementTitle">Registrar movimiento</h2></div><button type="button" class="close-btn" data-close aria-label="Cerrar">×</button></div>
+      <div class="segmented" id="typeSelector"><button type="button" class="selected" data-type="income">＋ Ingreso</button><button type="button" data-type="expense">− Gasto</button></div>
+      <label for="amount">Importe</label><div class="amount-input"><span>S/</span><input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div>
+      <label for="account">Cuenta</label><select id="account" required><option value="">Selecciona una cuenta</option></select>
+      <label for="category">Categoría</label><select id="category" required></select>
+      <label for="description">Descripción</label><input id="description" type="text" maxlength="70" placeholder="Ej. Compra semanal">
+      <label for="date">Fecha</label><input id="date" type="date" required>
+      <p class="form-error" id="movementError" role="alert"></p>
+      <button class="btn btn-primary btn-large full-width" type="submit">Guardar movimiento</button>
+    </form>
+  </dialog>
+
+  <dialog id="transferDialog" class="app-dialog">
+    <form id="transferForm" class="dialog-content">
+      <div class="dialog-header"><div><p class="eyebrow">MOVER DINERO</p><h2>Transferencias</h2></div><button type="button" class="close-btn" data-close aria-label="Cerrar">×</button></div>
+      <p class="muted">Mueve tu saldo entre tus cuentas.</p>
+      <label for="fromAccount">Cuenta de origen</label><select id="fromAccount" required></select><small class="available-note" id="fromAvailable"></small>
+      <label for="toAccount">Cuenta de destino</label><select id="toAccount" required></select><small class="available-note" id="toAvailable"></small>
+      <label for="transferAmount">Importe a transferir</label><div class="amount-input"><span>S/</span><input id="transferAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div>
+      <label for="transferDescription">Descripción (opcional)</label><input id="transferDescription" type="text" maxlength="70" placeholder="Ej. Pasar dinero a Yape">
+      <div class="transfer-note">ⓘ Tu saldo total no cambia. Solo se redistribuye entre cuentas.</div>
+      <p class="form-error" id="transferError" role="alert"></p>
+      <button class="btn btn-blue btn-large full-width" type="submit">Transferir dinero</button>
+    </form>
+  </dialog>
+
+  <dialog id="successDialog" class="app-dialog success-dialog">
+    <div class="dialog-content success-content"><div class="success-check">✓</div><h2 id="successTitle">¡Movimiento registrado!</h2><p id="successText">Tu registro se guardó correctamente.</p><div id="successDetails" class="success-details"></div><button class="btn btn-primary btn-large full-width" id="successDone">Volver al inicio</button><button class="text-button" id="successHistory">Ver historial</button></div>
+  </dialog>
+
+  <dialog id="settingsDialog" class="app-dialog">
+    <div class="dialog-content"><div class="dialog-header"><h2>Opciones</h2><button class="close-btn" data-close aria-label="Cerrar">×</button></div>
+      <p class="muted">Tus datos se almacenan solo en este dispositivo. Haz copias de seguridad con frecuencia.</p>
+      <button class="btn btn-outline full-width" id="nameBtn">Cambiar mi nombre</button>
+      <button class="btn btn-outline full-width" id="exportBtn">Descargar copia de seguridad</button>
+      <button class="btn btn-outline full-width" id="importBtn">Importar copia de seguridad</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn btn-danger-outline full-width" id="resetBtn">Borrar todos mis datos</button>
+      <p class="footnote">No ingreses contraseñas bancarias. Esta aplicación no se conecta a bancos, Yape ni Plin.</p></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
